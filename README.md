@@ -1,17 +1,93 @@
 # Nourhan Ashraf — Personal Portfolio
 
-A static portfolio for a frontend / e-commerce developer, with an optional
-**Supabase** backend that powers the Projects section and a login-protected
-admin dashboard. Plain HTML, CSS and vanilla JavaScript — **no framework and no
-build step**.
+A personal portfolio site for a frontend / e-commerce developer, with an optional Supabase backend that powers the projects grid and a login-protected admin dashboard. Plain HTML, CSS and vanilla JavaScript: no framework and no build step.
+
+**Live site:** https://nourhan-portfolio-two.vercel.app/
+
+## What it is and the problem it solves
+
+A CV in a PDF cannot show how someone builds. This site is the working proof: a portfolio that presents services, experience, selected projects and case studies, a contact form that actually delivers, and a small CMS behind a login so the content can change without a deploy.
+
+It also solves the maintenance problem that kills most portfolios. Project cards, the hero copy, services, skills, experience and the footer are all rows in Supabase, edited from `admin.html`; if the backend is not configured, the static markup stands in and the site still works. Nothing on the page is invented: the copy is written to describe real work, and the AI recruiter assistant is grounded in a fixed set of verified facts (see the AI Recruiter section below) rather than free-generating claims.
+
+## Tech stack
+
+| Layer | What is used | Version |
+|---|---|---|
+| Markup and styles | HTML5, hand-written CSS with custom properties (`styles.css`, `admin.css`) | — |
+| Behaviour | Vanilla JavaScript (ES modules loaded as classic scripts), no framework, no bundler | — |
+| Animation | GSAP, loaded from jsDelivr | 3.15.0 |
+| Backend, auth, storage | Supabase (Postgres, Auth, Storage, Row Level Security) through a vendored `supabase-js` (`js/vendor/supabase.js`) | — |
+| Serverless function | Vercel Serverless Function `api/chat.js`, zero npm dependencies | — |
+| AI | Google Gemini API, called only from that function (model configurable, default `gemini-3.5-flash`) | — |
+| Local dev server | `serve.js`, zero dependencies, Node built-ins only | — |
+| Hosting | Vercel, plus a static host if the function is not needed | — |
+
+## Requirements
+
+- **Node.js 18 or newer** — `serve.js` and `api/chat.js` rely on the global `fetch` that Node 18 introduced. Nothing is installed from npm.
+- A modern browser.
+- Optional: a Supabase project (for the CMS and the projects grid), a Formspree-compatible endpoint (for the contact form), and a Gemini API key (for the AI recruiter). The site runs without all three.
 
 ## Run it locally
 
-```bash
-node serve.js        # → http://127.0.0.1:4173
-```
+1. Clone the repository:
 
-The admin dashboard is at <http://127.0.0.1:4173/admin.html>.
+   ```bash
+   git clone https://github.com/Nourhan392003/nourhan-portfolio.git
+   cd nourhan-portfolio
+   ```
+
+2. Start the dev server:
+
+   ```bash
+   node serve.js        # → http://127.0.0.1:4173
+   ```
+
+3. Open <http://127.0.0.1:4173>. The admin dashboard is at <http://127.0.0.1:4173/admin.html>.
+
+4. Optional, for the AI recruiter: copy `.env.example` to `.env`, add `GEMINI_API_KEY`, and restart `node serve.js`. `serve.js` loads `.env` itself and mounts `api/chat.js` at `/api/chat`, so the assistant behaves the same locally as on Vercel.
+
+5. Optional, for the CMS: copy `config.example.js` to `config.js` and fill in the Supabase values, then run the SQL files in `supabase/` in order. The full one-time setup is in [Backend setup](#backend-setup-one-time) below.
+
+There is no install step, no `npm install` and no build.
+
+## Environment variables and configuration
+
+Two separate places, and neither one holds a secret that reaches the browser:
+
+| Where | Key | What it is |
+|---|---|---|
+| `.env` (git-ignored; template in `.env.example`) | `GEMINI_API_KEY` | The Gemini API key. Read only by `api/chat.js` on the server. Required for the AI recruiter; without it the endpoint answers `503 not_configured` and the UI says so instead of faking a reply |
+| `.env` | `GEMINI_MODEL` | Optional model override, defaults to `gemini-3.5-flash` |
+| `config.js` (committed on purpose; template in `config.example.js`) | `SUPABASE_URL` | The Supabase project URL |
+| `config.js` | `SUPABASE_ANON_KEY` | Supabase's publishable key. Safe in client code: Row Level Security is the boundary |
+| `config.js` | `CONTACT_ENDPOINT` | Optional Formspree-compatible URL for the contact form |
+| `config.js` | `CONTACT_EMAIL` | Optional inbox the form addresses when no endpoint is set |
+
+On Vercel the same two Gemini values go in Project → Settings → Environment Variables. The `service_role` key belongs nowhere in this repo: it bypasses RLS. The reasoning for committing `config.js` at all is in [`config.js` is committed](#configjs-is-committed).
+
+## How to use it
+
+**Public site** (`index.html`). A first-visit name animation, a hero with a rotating SPECIALIZING typewriter and a turntable portrait, services, an experience timeline whose rail fills as you scroll, selected projects that pin and stack, an about section, the tech stack, and a contact form. A theme toggle switches light/dark (dark by default) and is applied before first paint, so the page never flashes the wrong mode. `prefers-reduced-motion` is honoured throughout, with `?motion=full` to force the full choreography for review.
+
+**Projects.** `projects.html` is the full index; `project.html?slug=…` renders one case study from the same data. With Supabase configured the rows come from the database, with loading, empty and error states; without it, the static markup stands.
+
+**Admin** (`admin.html`). Sign in with a Supabase email and password, then create, edit, reorder, publish or feature projects, upload project images, and edit the hero, contact, services, skills, experience, about and footer content. The account is created once in the Supabase dashboard; the setup steps are below.
+
+**AI recruiter.** A recruiter-facing assistant appears twice (an inline section and a floating dock) and shares one conversation. It answers only from `api/_knowledge.js`, is rate-limited per IP, and never sees the API key.
+
+**Contact form.** Validates, caps the message at 500 characters, and delivers either through `CONTACT_ENDPOINT` or by handing a prefilled message to the visitor's mail client. A hidden honeypot field and a 1.5-second time trap silence bots.
+
+## Tests
+
+There is no automated test suite in this repository: no test runner is installed and there are no test files, so there is no `npm test` to run. The site is verified by hand:
+
+1. `node serve.js`, then confirm the name hook plays once per tab and the hero assembles on scroll.
+2. Toggle the theme, reload, and confirm the chosen theme is applied before first paint.
+3. Add a project in `admin.html`, reload the public page, confirm it appears; unpublish it and confirm it disappears.
+4. Submit the contact form with an empty `CONTACT_ENDPOINT` and confirm the mailto fallback appears; then with an endpoint set, confirm the success and failure states.
+5. Ask the AI recruiter a question it cannot answer from the facts and confirm it says so rather than inventing an answer; with no key set, confirm the `not_configured` message.
 
 ## Pages
 
