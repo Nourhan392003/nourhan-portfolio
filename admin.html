@@ -183,6 +183,30 @@
         </div>
       </div>
 
+      <!-- CV panel — the PDF behind every Download CV button -->
+      <section class="a-panel" id="cv-panel">
+        <div class="a-panel__head">
+          <div>
+            <h2 class="a-panel__title">CV</h2>
+            <p class="a-panel__sub">The PDF behind every “Download CV” button on the site.</p>
+          </div>
+        </div>
+        <div class="a-field">
+          <label>Current CV</label>
+          <p><a id="cv-current" href="assets/docs/Nourhan_Ashraf_CV.pdf" target="_blank" rel="noopener">assets/docs/Nourhan_Ashraf_CV.pdf</a></p>
+          <p class="a-panel__sub" id="cv-updated">Not replaced from here yet.</p>
+        </div>
+        <div class="a-field">
+          <label for="cv-file">Replace with a new PDF</label>
+          <input type="file" id="cv-file" accept="application/pdf" />
+          <p class="a-panel__sub" id="cv-file-name"></p>
+          <p class="a-panel__sub">PDF only, up to 5 MB. Replacing it updates the whole site at once — no GitHub, no redeploy.</p>
+          <div class="admin-error" id="cv-error" hidden></div>
+          <p class="a-panel__sub" id="cv-ok" hidden></p>
+          <button id="cv-upload-btn" class="btn btn--primary" type="button">Upload CV</button>
+        </div>
+      </section>
+
       <!-- Projects panel -->
       <section class="a-panel" id="projects-panel">
         <div class="a-panel__head">
@@ -403,6 +427,7 @@
   <script src="js/admin.js"></script>
   <script src="js/icon-library.js"></script>
   <script src="js/admin-content.js?v=8"></script>
+  <script src="admin-cv.js?v=1"></script>
   <script src="js/admin-boot.js?v=1"></script>
 </body>
 </html>
