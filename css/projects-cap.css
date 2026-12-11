@@ -1,0 +1,18 @@
+/* ============================================================
+ * projects-cap.css — keep project cards even.
+ *
+ * The project descriptions differ a lot in length (two lines on
+ * one card, six on another), which makes the grid ragged. This
+ * caps the visible description at two lines with an ellipsis.
+ * The full text stays in the DOM, so screen readers and search
+ * engines still get all of it; only the card is clipped.
+ * ============================================================ */
+.pi-card__desc,
+.case__desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
