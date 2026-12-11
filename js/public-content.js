@@ -999,10 +999,30 @@
     buildTelUrl: buildTelUrl
   };
 
+  /* CV — one row in portfolio_content (section_key = 'cv') holds the
+     public URL of the PDF the dashboard uploaded. Every "Download CV"
+     button points there; if the row is missing, the static href stands. */
+  function hydrateCv() {
+    var links = qa('a.cta-cv');
+    if (!links.length || !window.NP || !window.NP.sb) return;
+    window.NP.sb.from('portfolio_content')
+      .select('content')
+      .eq('section_key', 'cv')
+      .maybeSingle()
+      .then(function (res) {
+        var content = res && res.data && res.data.content;
+        var url = content && content.url;
+        if (!url || !isHttpUrl(url)) return;
+        links.forEach(function (a) { a.href = url; });
+      })
+      .catch(function () { /* keep the static href */ });
+  }
+
   function boot() {
     /* hero can be hydrated as soon as the DOM exists (no reveal needed for
        the entrance animation, which is pure CSS on the original nodes) */
     load();
+    hydrateCv();
   }
 
   if (document.readyState === 'loading') {
