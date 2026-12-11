@@ -1183,5 +1183,12 @@
   <!-- js/projects.js self-initialises from the markup (#projects-grid here,
        #projects-index on projects.html), so no inline loader is needed and
        the CSP stays strict. -->
+  <!-- Motion layer: GSAP + ScrollTrigger + Lenis, then js/motion.js.
+       Loaded from jsDelivr (already allowed by the CSP). Every effect is
+       skipped for prefers-reduced-motion and fails safe. -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="js/motion.js?v=1"></script>
 </body>
 </html>
