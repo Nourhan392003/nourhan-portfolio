@@ -32,9 +32,12 @@ for (const page of pages) {
 
   if (!/<title>[^<]{5,}<\/title>/.test(html)) fail(`${page}: no <title>`);
   if (!/<html[^>]+lang="/.test(html)) fail(`${page}: no lang on <html>`);
-  if (!/name="description"/.test(html)) fail(`${page}: no meta description`);
 
   const isPublicPage = page !== 'admin.html';
+  /* the admin panel is not meant to be indexed, so it needs noindex and no
+     marketing description; the public pages need the description */
+  if (isPublicPage && !/name="description"/.test(html)) fail(`${page}: no meta description`);
+  if (!isPublicPage && !/name="robots"[^>]*noindex/.test(html)) fail(`${page}: no noindex robots tag`);
   if (isPublicPage && !/property="og:image"/.test(html)) fail(`${page}: no og:image`);
   const h1s = (html.match(/<h1[\s>]/g) || []).length;
   if (page === 'index.html' && h1s !== 1) fail(`${page}: expected 1 h1, found ${h1s}`);
