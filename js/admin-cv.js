@@ -15,6 +15,7 @@
   var SECTION = 'cv';
   var MAX_BYTES = 5 * 1024 * 1024;
   var DEFAULT_HREF = 'assets/docs/Nourhan_Ashraf_CV.pdf';
+  var currentUrl = null;
 
   function $(id) { return document.getElementById(id); }
   function sb() { return (window.NP && window.NP.sb) || null; }
@@ -57,6 +58,7 @@
         .eq('section_key', SECTION)
         .maybeSingle();
       var content = (res && res.data && res.data.content) || {};
+      currentUrl = content.url || null;
       showCurrent(content.url, content.updated_at);
     } catch (err) {
       showCurrent(null, null);
@@ -106,6 +108,18 @@
       }, { onConflict: 'section_key' }).select('section_key');
       if (saved && saved.error) throw saved.error;
 
+      /* The old PDF would otherwise sit in storage for ever: every replace
+         writes a new timestamped object. Remove the one we just replaced,
+         best effort — a failed cleanup must not fail the upload. */
+      if (currentUrl && currentUrl !== url) {
+        var marker = '/project-images/';
+        var at = currentUrl.indexOf(marker);
+        if (at !== -1) {
+          var oldPath = currentUrl.slice(at + marker.length);
+          try { await client.storage.from(BUCKET).remove([oldPath]); } catch (e) { /* keep going */ }
+        }
+      }
+      currentUrl = url;
       showCurrent(url, new Date().toISOString());
       input.value = '';
       var name = $('cv-file-name');
