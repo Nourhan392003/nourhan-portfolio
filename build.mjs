@@ -22,6 +22,7 @@
  *   - the HTML itself is copied as-is apart from the tag rewrite.
  */
 import * as esbuild from 'esbuild';
+import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -86,8 +87,58 @@ async function minifyCss(chunks) {
   return out.code;
 }
 
+/* ---- images --------------------------------------------------------------
+ * The turntable frames are already WebP and already tiny (about 7 KB each,
+ * 9 of them), so they are left exactly as they are. The real weight is the
+ * hero portrait (108 KB JPEG at 1086x1448, drawn at ~326 CSS px) and the two
+ * mascot PNGs (67 KB and 50 KB for a 58-92 px button). Those get resized and
+ * recompressed here, at build time, so the repo keeps the original files she
+ * can still edit and swap.
+ *
+ * The portrait stays JPEG on purpose: script.js rewrites that <img> src
+ * (dashboard portrait, then .jpeg, then placeholder), and a <picture>
+ * <source> would override the rewrite. The mascots are plain <img> with no
+ * script behind them, so they get a real <picture> with a PNG fallback.
+ */
+const IMAGE_JOBS = [
+  /* the portrait keeps its native 1086x1448 pixels: only the format changes,
+     so nothing is resampled and nothing can shift. script.js's error chain
+     still falls back to the untouched profile.jpeg if WebP cannot decode. */
+  { src: 'assets/images/profile.jpg', out: 'assets/images/profile-opt.webp', format: 'webp', quality: 82 },
+  { src: 'assets/images/ai-girl.png', out: 'assets/images/ai-girl-260.webp', width: 260, format: 'webp', quality: 90 },
+  { src: 'assets/images/ai-girl2.png', out: 'assets/images/ai-girl2-280.webp', width: 280, format: 'webp', quality: 90 },
+];
+
+async function buildImages() {
+  const rows = [];
+  for (const job of IMAGE_JOBS) {
+    const srcPath = path.join(ROOT, job.src);
+    const outPath = path.join(DIST, job.out);
+    await fs.mkdir(path.dirname(outPath), { recursive: true });
+    let pipe = sharp(srcPath);
+    if (job.width) pipe = pipe.resize({ width: job.width });
+    pipe = job.format === 'webp' ? pipe.webp({ quality: job.quality }) : pipe.jpeg({ quality: job.quality, mozjpeg: true });
+    const info = await pipe.toFile(outPath);
+    rows.push({ out: job.out, before: (await fs.stat(srcPath)).size, after: info.size });
+  }
+  return rows;
+}
+
+function rewriteImages(html) {
+  // hero portrait: point the <img> (and nothing else, og:image keeps the
+  // full-size original) at the build-time resized copy
+  html = html.replace(/src="assets\/images\/profile\.jpg"/g, 'src="assets/images/profile-opt.webp"');
+
+  // mascots: <picture> with WebP first, the original PNG as the fallback
+  html = html.replace(/<img\b([^>]*?)src="assets\/images\/ai-girl\.png"([^>]*)>/g,
+    '<picture><source type="image/webp" srcset="assets/images/ai-girl-260.webp" /><img$1src="assets/images/ai-girl.png"$2></picture>');
+  html = html.replace(/<img\b([^>]*?)src="assets\/images\/ai-girl2\.png"([^>]*)>/g,
+    '<picture><source type="image/webp" srcset="assets/images/ai-girl2-280.webp" /><img$1src="assets/images/ai-girl2.png"$2></picture>');
+  return html;
+}
+
 async function buildPage(page) {
-  let html = await fs.readFile(path.join(ROOT, page), 'utf8');
+  let html = rewriteImages(await fs.readFile(path.join(ROOT, page), 'utf8'));
   const base = page.replace(/\.html$/, '');
   const stats = { page, jsBefore: 0, jsAfter: 0, cssBefore: 0, cssAfter: 0, requestsBefore: 0, requestsAfter: 0 };
 
@@ -128,7 +179,8 @@ async function buildPage(page) {
     const chunks = [];
     for (const t of g.tags) {
       const file = path.join(ROOT, stripQuery(t.src));
-      chunks.push(await fs.readFile(file, 'utf8'));
+      // the portrait src lives in script.js too: keep the two in step inside dist
+      chunks.push((await fs.readFile(file, 'utf8')).replace(/'assets\/images\/profile\.jpg'/g, "'assets/images/profile-opt.webp'"));
     }
     const code = await minifyJs(chunks);
     const rawLen = chunks.reduce((n, c) => n + c.length, 0);
@@ -201,6 +253,8 @@ async function main() {
   await fs.mkdir(DIST, { recursive: true });
   await copyTree(ROOT, DIST);
 
+  const imgRows = await buildImages();
+
   const rows = [];
   for (const page of PAGES) {
     const exists = await fs.stat(path.join(ROOT, page)).then(() => true, () => false);
@@ -215,6 +269,10 @@ async function main() {
         `   ${String(r.cssBefore).padStart(7)} -> ${String(r.cssAfter).padStart(7)}` +
         `   ${r.requestsBefore} -> ${r.requestsAfter}`,
     );
+  }
+  console.log('images (resized + recompressed):');
+  for (const r of imgRows) {
+    console.log(`  ${r.out.padEnd(34)} ${(r.before / 1024).toFixed(1).padStart(7)} KB -> ${(r.after / 1024).toFixed(1).padStart(6)} KB`);
   }
   console.log('build ok -> dist/');
 }
