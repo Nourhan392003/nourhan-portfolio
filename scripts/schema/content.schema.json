@@ -1,0 +1,21 @@
+{
+  "//": "What the public site needs from each Supabase row before it can render. scripts/check.mjs enforces it; add a field here before the site starts depending on it.",
+  "tables": {
+    "projects": {
+      "required": ["title", "slug", "short_description", "published"]
+    },
+    "portfolio_content": {
+      "required": ["section_key", "content"],
+      "jsonRequired": ["is_visible"]
+    },
+    "services": {
+      "required": ["title", "description", "is_visible"]
+    },
+    "skills": {
+      "required": ["name", "category", "is_visible"]
+    },
+    "experiences": {
+      "required": ["role", "company", "is_visible"]
+    }
+  }
+}
