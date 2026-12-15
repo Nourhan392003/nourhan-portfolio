@@ -52,31 +52,8 @@
        the head into js/boot.js so the CSP above can keep script-src free of
        'unsafe-inline'. Same parser-blocking position, same timing. -->
   <script src="js/boot.js?v=1"></script>
-  <!-- First-visit name hook (real progress on hero assets; once per day) -->
-  <script src="js/nameloader.js?v=3" defer></script>
 </head>
   <body>
-    <!-- ===================== First-visit name hook =====================
-         A dark stage with the name forming letter by letter, a REAL progress
-         bar (it tracks the actual hero turntable frames + webfonts), and an
-         OPEN pill. Shows at most once a day per browser (localStorage); JS
-         drives it, CSS hides it without .js, and it self-dismisses at 9s if
-         anything ever fails — nobody gets stranded behind it. Driven by
-         js/nameloader.js; see styles.css → "the first-visit hook". -->
-    <div class="np-loader" id="np-loader" aria-hidden="true">
-      <p class="np-loader__name">
-        <span class="np-loader__word">NOURHAN</span>
-        <span class="np-loader__word np-loader__word--accent">ASHRAF</span>
-      </p>
-      <div class="np-loader__meter" aria-hidden="true">
-        <span class="np-loader__bar"></span>
-      </div>
-      <p class="np-loader__pct" aria-hidden="true">0%</p>
-      <button class="np-loader__open" type="button" tabindex="-1">
-        OPEN <span aria-hidden="true">&rarr;</span>
-      </button>
-    </div>
-
     <!-- Navigation -->
     <header class="nav" id="nav">
       <div class="container nav__inner">
