@@ -4761,6 +4761,12 @@ html[data-theme='light'] .air-dock .air-panel {
 
 .hero__frame.is-turntable .hero__turntable {
   display: block;
+  /* The keyed frames are 163x198 and land in a ~355x540 box, so the browser
+     is upscaling them ~4x: that is where the soft, milky look comes from.
+     A mild contrast and saturation restore keeps the palette and the soft
+     edge while the face reads solid again. Detail itself can only come back
+     from higher-resolution frames. */
+  filter: contrast(1.07) saturate(1.06);
 }
 
 .hero__frame.is-turntable .hero__photo {
@@ -4775,8 +4781,10 @@ html[data-theme='light'] .air-dock .air-panel {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
-  /* subtle purple silhouette backlight - follows the subject alpha */
-  filter: drop-shadow(0 18px 46px rgba(138, 92, 246, 0.2));
+  /* subtle purple silhouette backlight - follows the subject alpha.
+     Kept light: at 0.2 the halo bled into the hijab and suit edges and read
+     as a haze over the face. */
+  filter: drop-shadow(0 18px 46px rgba(138, 92, 246, 0.12));
 }
 
 .hero__frame.is-turntable::after,
@@ -6268,11 +6276,47 @@ html.js .np-loader.np-ready .np-loader__open:focus-visible {
   }
 }
 
-/* 3 · no floating actions over the copy. Phones always; short viewports only
-   up to 1100px wide, so a merely short desktop window keeps its corner
-   controls exactly as they are. */
-@media (max-width: 767px), (max-height: 700px) and (max-width: 1100px) {
+/* 3 · floating actions. She wants the mascot back on phones, so the bubbles
+   return at phone widths in a compact corner stack, and the page keeps a
+   bottom safe area so the end of a section or the footer bar never sits under
+   them at rest. Short viewports (landscape phones, small windows up to
+   1100px wide) still drop them: there is no room to keep them clear there. */
+@media (max-height: 700px) and (max-width: 1100px) {
   .fab-stack {
     display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .fab-stack {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+  }
+
+  .fab {
+    width: 46px;
+    height: 46px;
+  }
+
+  .fab svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* the back-to-top arrow stays off the phone: three stacked bubbles in a
+     390px corner is clutter, and the page is short enough to swipe */
+  .fab--top {
+    display: none;
+  }
+
+  /* safe area under the copy: a section's last line, and the footer bar,
+     always end above the bubbles instead of behind them */
+  .section {
+    padding-bottom: 158px;
+  }
+
+  .cta-footer {
+    padding-bottom: calc(28px + 68px);
   }
 }
