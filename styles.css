@@ -6182,31 +6182,34 @@ html.js .np-loader.np-ready .np-loader__open:focus-visible {
 }
 
 /* ==========================================================================
-   Phone layout fixes (max-width: 767px)
+   Phone and short-screen layout fixes
    --------------------------------------------------------------------------
    Three bugs, one cause each, and no desktop rule touched.
 
-   1 · Hero clipped. The hero is a pinned stage on desktop (a 100svh viewport
-       with overflow: hidden that rotates the portrait while the track scrolls
-       past). On a phone the stacked hero — eyebrow, name, specialization,
-       portrait, both paragraphs, both CTAs, availability — is taller than one
-       viewport, so the stage sliced the portrait at the top and cut the two
-       CTAs at the bottom. Below 767px the hero is a normal section again: it
-       takes its natural height (never less than the screen) and clips nothing.
-       js/hero-turntable.js stops pinning at the same breakpoint, so the canvas
-       holds the front frame instead of waiting on a pin that never comes.
+   1 · Hero clipped. The hero is a pinned stage on a roomy screen (a 100svh
+       viewport with overflow: hidden that rotates the portrait while the track
+       scrolls past). On a phone the stacked hero — eyebrow, name,
+       specialization, portrait, both paragraphs, both CTAs, availability — is
+       taller than one viewport, so the stage sliced the portrait at the top
+       and cut the two CTAs at the bottom. A landscape phone hits the same wall
+       for the opposite reason: the stage is only ~390px tall. Below 767px wide,
+       or whenever the viewport is shorter than 700px, the hero is a normal
+       section again: it takes its natural height (never less than the screen)
+       and clips nothing. js/hero-turntable.js stops pinning at the same two
+       conditions, so the canvas holds the front frame instead of waiting on a
+       pin that never comes.
 
    2 · Decorative chips over copy. The floating glass chips are anchored to
-       percentages of the hero, which on a phone lands them on the description.
-       Phones drop them entirely; the portrait leads.
+       percentages of the hero, which on a short or narrow hero lands them on
+       the description. They are dropped there; the portrait leads.
 
    3 · Floating actions over copy. A fixed 50px bubble in a 390px column always
        covers the tail of whatever line is under it — the mascot sat on the
-       services intro and the WhatsApp button on the service tags. On phones
-       the same actions stay reachable in the page (hero CTAs, the contact
-       rows, the footer links) without sitting on the reading.
+       services intro and the WhatsApp button on the service tags. On phones and
+       short screens the same actions stay reachable in the page (hero CTAs,
+       the contact rows, the footer links) without sitting on the reading.
    ========================================================================== */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 700px) {
   /* 1 · hero flows at its natural height */
   html.js .hero-track {
     height: auto;
@@ -6227,6 +6230,13 @@ html.js .np-loader.np-ready .np-loader__open:focus-visible {
     align-items: flex-start;
   }
 
+  /* 2 · no decorative chips over the copy */
+  .hero-chips {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
   /* One screen, no fold cutting the stack: the phone hero is sized to land
      whole inside 100svh on 360-430px devices instead of spilling a line past
      the fold. Nothing here shrinks the type; the portrait and the air around
@@ -6256,13 +6266,12 @@ html.js .np-loader.np-ready .np-loader__open:focus-visible {
   .hero__grid--triple .hero__actions {
     padding-bottom: 2px;
   }
+}
 
-  /* 2 · no decorative chips over the copy */
-  .hero-chips {
-    display: none;
-  }
-
-  /* 3 · no floating actions over the copy */
+/* 3 · no floating actions over the copy. Phones always; short viewports only
+   up to 1100px wide, so a merely short desktop window keeps its corner
+   controls exactly as they are. */
+@media (max-width: 767px), (max-height: 700px) and (max-width: 1100px) {
   .fab-stack {
     display: none;
   }
