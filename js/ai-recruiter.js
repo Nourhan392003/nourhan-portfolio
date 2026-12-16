@@ -81,6 +81,25 @@
     });
   }
 
+  /* The header badge must never claim "Online" while the portfolio fallback
+     is the thing answering. Green Online when the live model replied, amber
+     Away when the answer came from the verified fallback. */
+  function setStatus(panel, online) {
+    if (!panel) return;
+    var status = panel.querySelector('.air-panel__status');
+    if (!status) return;
+    var pulse = status.querySelector('.air-panel__pulse');
+    status.classList.toggle('is-away', !online);
+    if (pulse) pulse.style.background = online ? '' : '#f5a524';
+    for (var i = 0; i < status.childNodes.length; i++) {
+      var node = status.childNodes[i];
+      if (node.nodeType === 3 && node.nodeValue.trim()) {
+        node.nodeValue = online ? ' Online' : ' Away \u00b7 answering from the portfolio';
+        break;
+      }
+    }
+  }
+
   function renderMessage(container, role, text) {
     var wrap = el('div', 'air-msg air-msg--' + role);
     var bubble = el('div', 'air-msg__bubble');
@@ -207,6 +226,7 @@
           history.push({ role: 'user', text: message });
           history.push({ role: 'assistant', text: data.reply });
           renderMessage(log, 'assistant', data.reply);
+          setStatus(panel, !data.degraded);
           return;
         }
 
