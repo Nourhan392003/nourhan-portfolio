@@ -327,9 +327,15 @@
       if (tw && typeof tw.set === 'function') tw.set(hero.specializations);
     }
 
-    /* profile image — validate first, keep the current one on any doubt */
+    /* profile image — validate first, keep the current one on any doubt.
+       Phones skip the CMS portrait: below 767px the hero renders the
+       high-resolution studio still (assets/images/hero-still.webp) so the
+       desktop turntable and the phone portrait stay the same photograph. */
     var img = q('[data-hero-image] img');
-    var nextSrc = safeImageSrc(hero.profile_image);
+    var phoneHero = window.matchMedia
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false;
+    var nextSrc = phoneHero ? null : safeImageSrc(hero.profile_image);
     if (img && nextSrc && img.getAttribute('src') !== nextSrc) {
       var probe = new Image();
       probe.onload = function () {
