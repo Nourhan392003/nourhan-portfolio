@@ -37,7 +37,7 @@ const MAX_HISTORY_CHARS = 6000; // cumulative cap on history text
 const MAX_OUTPUT_TOKENS = 700;
 const UPSTREAM_TIMEOUT_MS = 8000;
 
-const DEFAULT_MODEL = 'gemini-3.5-flash';
+const DEFAULT_MODEL = 'gemini-2.5-flash';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 /* ---- helpers ------------------------------------------------- */
@@ -244,7 +244,7 @@ module.exports = async function handler(req, res) {
     /* Never leave a recruiter staring at a spinner or a bare "try again".
        The same verified knowledge that grounds the model answers here, and
        the CV, the projects and the contact details are one scroll away. */
-    return send(res, 200, { reply: slowFallback(message) });
+    return send(res, 200, { reply: slowFallback(message), degraded: true });
   }
   clearTimeout(timer);
 
@@ -272,14 +272,14 @@ module.exports = async function handler(req, res) {
     }
     /* A real provider answer (bad key, unknown model, quota without a 429
        body). The visitor still gets a useful, honest answer. */
-    return send(res, 200, { reply: slowFallback(message) });
+    return send(res, 200, { reply: slowFallback(message), degraded: true });
   }
 
   let data;
   try {
     data = await upstream.json();
   } catch (e) {
-    return send(res, 200, { reply: slowFallback(message) });
+    return send(res, 200, { reply: slowFallback(message), degraded: true });
   }
 
   const reply = extractText(data);
