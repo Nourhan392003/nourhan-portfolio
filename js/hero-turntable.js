@@ -273,6 +273,12 @@
   }
 
   function activate() {
+    /* Phones render the high-resolution still instead (see script.js): the
+       hero is not pinned there, so the canvas would only be a small frame
+       blown up, and hiding the <img> would throw the sharp still away. */
+    if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+      return;
+    }
     figure.classList.add('is-turntable');
     canvas.removeAttribute('hidden');
     active = true;
