@@ -72,7 +72,19 @@ const CONTACT_LINKS = {
     if (!img) return;
 
     var frame = img.closest('.hero__frame') || img.parentNode;
-    var sources = ['assets/images/profile.jpg', 'assets/images/profile.jpeg'];
+    /* Phones get the high-resolution studio still. Below 767px the hero is
+       not pinned, so the turntable does nothing there and the canvas was only
+       blowing a 163x198 frame up 4.4x. Same photograph, four times the pixels. */
+    var phone = window.matchMedia
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false;
+    var sources = phone
+      ? [
+          'assets/images/hero-portrait-still.webp',
+          'assets/images/profile.jpg',
+          'assets/images/profile.jpeg'
+        ]
+      : ['assets/images/profile.jpg', 'assets/images/profile.jpeg'];
     var index = 0;
 
     function showPlaceholder() {
@@ -92,6 +104,13 @@ const CONTACT_LINKS = {
     img.addEventListener('load', function () {
       if (!img.naturalWidth) tryNext();
     });
+
+    /* Phones: switch to the still unconditionally. The initial src may
+       already be complete from cache, in which case the branch below would
+       never touch it and the phone would keep the CMS-optimised photo. */
+    if (phone && img.getAttribute('src') !== sources[0]) {
+      img.src = sources[0];
+    }
 
     // Already cached/failed before the listeners were attached?
     if (img.complete) {
