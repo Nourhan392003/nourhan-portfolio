@@ -6180,3 +6180,90 @@ html.js .np-loader.np-ready .np-loader__open:focus-visible {
 @keyframes np-letter-in-soft {
   to { opacity: 1; }
 }
+
+/* ==========================================================================
+   Phone layout fixes (max-width: 767px)
+   --------------------------------------------------------------------------
+   Three bugs, one cause each, and no desktop rule touched.
+
+   1 · Hero clipped. The hero is a pinned stage on desktop (a 100svh viewport
+       with overflow: hidden that rotates the portrait while the track scrolls
+       past). On a phone the stacked hero — eyebrow, name, specialization,
+       portrait, both paragraphs, both CTAs, availability — is taller than one
+       viewport, so the stage sliced the portrait at the top and cut the two
+       CTAs at the bottom. Below 767px the hero is a normal section again: it
+       takes its natural height (never less than the screen) and clips nothing.
+       js/hero-turntable.js stops pinning at the same breakpoint, so the canvas
+       holds the front frame instead of waiting on a pin that never comes.
+
+   2 · Decorative chips over copy. The floating glass chips are anchored to
+       percentages of the hero, which on a phone lands them on the description.
+       Phones drop them entirely; the portrait leads.
+
+   3 · Floating actions over copy. A fixed 50px bubble in a 390px column always
+       covers the tail of whatever line is under it — the mascot sat on the
+       services intro and the WhatsApp button on the service tags. On phones
+       the same actions stay reachable in the page (hero CTAs, the contact
+       rows, the footer links) without sitting on the reading.
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* 1 · hero flows at its natural height */
+  html.js .hero-track {
+    height: auto;
+  }
+
+  html.js .hero-track .hero--turntable,
+  html.js .hero-track .hero--turntable.hero--fixed,
+  html.js .hero-track .hero--turntable.hero--tail {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    height: auto;
+    min-height: 100svh;
+    max-height: none;
+    overflow: visible;
+    align-items: flex-start;
+  }
+
+  /* One screen, no fold cutting the stack: the phone hero is sized to land
+     whole inside 100svh on 360-430px devices instead of spilling a line past
+     the fold. Nothing here shrinks the type; the portrait and the air around
+     the stack give the room back. */
+  .hero {
+    padding-top: calc(var(--nav-h) + 12px);
+    padding-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .hero__grid--triple {
+    padding: 0.25rem;
+    gap: 0.55rem 0.5rem;
+  }
+
+  .hero__grid--triple .hero__desc {
+    max-width: 36ch;
+  }
+
+  .hero__frame.is-turntable .hero__turntable {
+    height: 24vh;
+    height: 24dvh;
+    max-height: 240px;
+  }
+
+  /* room around the CTA pair so neither label sits on the edge */
+  .hero__grid--triple .hero__actions {
+    padding-bottom: 2px;
+  }
+
+  /* 2 · no decorative chips over the copy */
+  .hero-chips {
+    display: none;
+  }
+
+  /* 3 · no floating actions over the copy */
+  .fab-stack {
+    display: none;
+  }
+}
