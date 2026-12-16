@@ -35,7 +35,7 @@ const MAX_MESSAGE_CHARS = 1000;
 const MAX_HISTORY_TURNS = 8; // user+assistant pairs kept for context
 const MAX_HISTORY_CHARS = 6000; // cumulative cap on history text
 const MAX_OUTPUT_TOKENS = 700;
-const UPSTREAM_TIMEOUT_MS = 20000;
+const UPSTREAM_TIMEOUT_MS = 8000;
 
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -241,12 +241,10 @@ module.exports = async function handler(req, res) {
     clearTimeout(timer);
     const aborted = err && err.name === 'AbortError';
     console.error('[ai-recruiter] upstream fetch failed:', aborted ? 'timeout' : err && err.message);
-    return fail(
-      res,
-      502,
-      aborted ? 'timeout' : 'upstream_unreachable',
-      'The assistant is temporarily unavailable. Please try again shortly.'
-    );
+    /* Never leave a recruiter staring at a spinner or a bare "try again".
+       The same verified knowledge that grounds the model answers here, and
+       the CV, the projects and the contact details are one scroll away. */
+    return send(res, 200, { reply: slowFallback(message) });
   }
   clearTimeout(timer);
 
@@ -272,19 +270,16 @@ module.exports = async function handler(req, res) {
          honest and short. See pickFallback() at the bottom of this file. */
       return send(res, 200, { reply: pickFallback(message) });
     }
-    return fail(
-      res,
-      502,
-      'provider_error',
-      'The assistant could not answer that right now. Please try again shortly.'
-    );
+    /* A real provider answer (bad key, unknown model, quota without a 429
+       body). The visitor still gets a useful, honest answer. */
+    return send(res, 200, { reply: slowFallback(message) });
   }
 
   let data;
   try {
     data = await upstream.json();
   } catch (e) {
-    return fail(res, 502, 'bad_upstream_response', 'The assistant returned an unreadable response.');
+    return send(res, 200, { reply: slowFallback(message) });
   }
 
   const reply = extractText(data);
@@ -315,6 +310,20 @@ module.exports = async function handler(req, res) {
  * This runs ONLY on a provider 429. A valid model reply always wins, so the
  * moment the quota resets the real AI answers again with no code change.
  * ============================================================ */
+/* The live model is slow, unreachable or refusing. Answer from the same
+   verified knowledge base, in the assistant's own voice, and point the
+   visitor at the CV, the projects and the contact details. */
+function slowFallback(message) {
+  return (
+    'The live assistant is not answering right now, so here is the answer ' +
+    'from Nourhan\u2019s verified portfolio:\n\n' +
+    pickFallback(message) +
+    '\n\nYou can also download her CV from the button at the top of this ' +
+    'page, browse the projects below, or use the contact details at the ' +
+    'bottom to reach her directly.'
+  );
+}
+
 function pickFallback(message) {
   const q = String(message || '').toLowerCase();
   const has = (words) => words.some((w) => q.indexOf(w) !== -1);
