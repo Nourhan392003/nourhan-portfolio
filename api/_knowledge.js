@@ -26,7 +26,7 @@ const PROFILE = {
   email: 'nourhanagag392003@gmail.com',
   phone: '+20 101 140 5879',
   links: {
-    linkedin: 'https://linkedin.com/in/nourhan-ashraf',
+    linkedin: 'https://www.linkedin.com/in/nourhan-ashraf-a1a503272',
     github: 'https://github.com/Nourhan392003',
   },
   summary:
