@@ -200,7 +200,18 @@
      its stacked layout); only reduced motion and <2 loaded frames stay
      static with the front frame. */
   function pinAllowed() {
-    return !reduced() && frames.length >= 2;
+    if (reduced() || frames.length < 2) return false;
+    /* Phones never pin. The pinned stage is a 100svh viewport with
+       overflow: hidden, and the stacked phone hero (eyebrow, name,
+       specialization, portrait, both paragraphs, both CTAs, availability)
+       is taller than that on a real phone, so the stage sliced the portrait
+       at the top and cut the CTAs at the bottom. In flow the hero takes its
+       natural height and every part of it stays on screen. The canvas keeps
+       showing the front frame; desktop (>767px) keeps the pin and rotation. */
+    if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+      return false;
+    }
+    return true;
   }
 
   function updatePin() {
