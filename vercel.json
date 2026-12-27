@@ -10,7 +10,7 @@
     },
     {
       "source": "/:path*",
-      "destination": "https://nourhan392003.github.io/nourhan-portfolio-v2/:path*",
+      "destination": "https://nourhan392003.github.io/nourhan-portfolio-v2/",
       "permanent": true
     }
   ],
