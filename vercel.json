@@ -2,6 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://nourhan392003.github.io/nourhan-portfolio-v2/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://nourhan392003.github.io/nourhan-portfolio-v2/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
